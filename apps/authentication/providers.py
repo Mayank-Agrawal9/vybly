@@ -39,7 +39,7 @@ class WebhookSMSProvider(BaseOTPProvider):
     def send_otp(self, mobile_number: str, otp: str, expiry_minutes: int) -> None:
         webhook_url = os.environ.get("SMS_WEBHOOK_URL", "").strip()
         api_key = os.environ.get("SMS_API_KEY", "").strip()
-        sender_id = os.environ.get("SMS_SENDER_ID", "VYBLY").strip()
+        sender_id = os.environ.get("SMS_SENDER_ID", "SHAHARVIBE").strip()
 
         if not webhook_url:
             raise RuntimeError("SMS_WEBHOOK_URL must be configured for production OTP delivery.")
@@ -48,7 +48,7 @@ class WebhookSMSProvider(BaseOTPProvider):
             {
                 "to": mobile_number,
                 "sender_id": sender_id,
-                "message": f"Your Vybly verification code is {otp}. Valid for {expiry_minutes} minutes.",
+                "message": f"Your ShaharVibe verification code is {otp}. Valid for {expiry_minutes} minutes.",
             }
         ).encode("utf-8")
 

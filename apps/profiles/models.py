@@ -22,7 +22,7 @@ def validate_username_format(value):
         raise ValidationError(
             "Username must be 3-30 characters and contain only letters, numbers, underscores, or dots."
         )
-    if value.lower() in {"me", "admin", "root", "system", "support", "vybly"}:
+    if value.lower() in {"me", "admin", "root", "system", "support", "shaharvibe"}:
         raise ValidationError("This username is reserved.")
 
 

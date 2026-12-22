@@ -93,11 +93,14 @@ class CreatorProfileUpdateAPIView(APIView):
 class CreatorPortfolioViewSet(viewsets.ModelViewSet):
     serializer_class = CreatorPortfolioSerializer
     parser_classes = [JSONParser, MultiPartParser, FormParser]
+    queryset = CreatorPortfolio.objects.none()
 
     def get_permissions(self):
         return [IsAuthenticated(), IsNotSuspended(), RequireAccountMode(AccountModeChoices.CREATOR)]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return CreatorPortfolio.objects.none()
         return CreatorPortfolio.objects.filter(creator__user=self.request.user)
 
     def perform_create(self, serializer):

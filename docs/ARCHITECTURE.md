@@ -1,16 +1,16 @@
-# Vybly Backend Architecture & Database Design
+# ShaharVibe Backend Architecture & Database Design
 
 ## 1. Overview
-Vybly is a city-centric local discovery, social, creator collaboration, events, and community backend built with **Django 6.1** and **Django REST Framework**.
+ShaharVibe is a city-centric local discovery, social, creator collaboration, events, and community backend built with **Django 6.1** and **Django REST Framework**.
 
-The architecture preserves the existing `vybly` project root while organizing all business domains under `apps/` with strict domain boundaries, explicit relational modeling, a unified JSON response contract, service/selector separation, and background processing via Celery + Redis.
+The architecture organizes the `shaharvibe` project root and all business domains under `apps/` with strict domain boundaries, explicit relational modeling, a unified JSON response contract, service/selector separation, and background processing via Celery + Redis.
 
 ---
 
 ## 2. Directory & Application Structure
 
 ```text
-vybly/
+shaharvibe/
 ├── manage.py
 ├── requirements.txt
 ├── .env.example
@@ -18,7 +18,7 @@ vybly/
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   └── DEPLOYMENT.md
-├── vybly/                      # Django project configuration
+├── shaharvibe/                 # Django project configuration
 │   ├── __init__.py             # Exports Celery app
 │   ├── asgi.py
 │   ├── wsgi.py

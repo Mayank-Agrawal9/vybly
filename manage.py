@@ -6,7 +6,7 @@ import sys
 
 def main():
     """Run administrative tasks."""
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'vybly.settings')
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'shaharvibe.settings')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

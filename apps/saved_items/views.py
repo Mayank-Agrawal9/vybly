@@ -15,6 +15,8 @@ class SavedItemListCreateAPIView(generics.ListCreateAPIView):
     filterset_fields = ["item_type"]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return SavedItem.objects.none()
         return SavedItem.objects.select_related(
             "place",
             "place__category",
@@ -28,6 +30,12 @@ class SavedItemListCreateAPIView(generics.ListCreateAPIView):
             "post",
             "post__city",
             "post__author__personal_profile",
+            "event",
+            "event__category",
+            "event__city",
+            "plan",
+            "plan__city",
+            "plan__host__personal_profile",
         ).filter(user=self.request.user)
 
     def create(self, request, *args, **kwargs):

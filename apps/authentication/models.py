@@ -36,7 +36,7 @@ class OTPVerification(UUIDTimeStampedModel):
     ip_address = models.GenericIPAddressField(null=True, blank=True)
     user_agent = models.TextField(null=True, blank=True)
     channel = models.CharField(
-        max_length=10, choices=OTPChannelChoices.choices, default=OTPChannelChoices.EMAIL,
+        max_length=10, choices=OTPChannelChoices.choices, default=OTPChannelChoices.MOBILE,
     )
     email = models.EmailField(
         null=True, blank=True, db_index=True,

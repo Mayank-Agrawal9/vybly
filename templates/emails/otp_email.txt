@@ -1,0 +1,17 @@
+Your city. Your people. Your vibe.
+
+Let's get you verified and back to exploring your city!
+
+EMAIL VERIFICATION
+Use the code below to verify your email address and unlock the full ShaharVibe experience.
+
+    {{ otp_display }}
+
+This code will expire in {{ expiry_minutes }} minutes.
+
+Keep your code private.
+ShaharVibe will never ask you to share this code with anyone.
+
+Didn't request this? You can safely ignore this email.
+
+ShaharVibe - Discover more. Together.

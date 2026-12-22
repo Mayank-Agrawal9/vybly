@@ -6,7 +6,9 @@ from apps.businesses.models import Business
 from apps.common.models import UUIDTimeStampedModel
 from apps.community.models import Post
 from apps.creators.models import CreatorProfile
+from apps.events.models import Event
 from apps.places.models import Place
+from apps.plans.models import Plan
 
 
 class SavedItemTypeChoices(models.TextChoices):
@@ -46,6 +48,12 @@ class SavedItem(UUIDTimeStampedModel):
     post = models.ForeignKey(
         Post, on_delete=models.CASCADE, null=True, blank=True, related_name="saved_by"
     )
+    event = models.ForeignKey(
+        Event, on_delete=models.CASCADE, null=True, blank=True, related_name="saved_by"
+    )
+    plan = models.ForeignKey(
+        Plan, on_delete=models.CASCADE, null=True, blank=True, related_name="saved_by"
+    )
 
     class Meta:
         ordering = ["-created_at"]
@@ -69,6 +77,16 @@ class SavedItem(UUIDTimeStampedModel):
                 fields=["user", "post"],
                 condition=Q(post__isnull=False),
                 name="unique_saved_post",
+            ),
+            models.UniqueConstraint(
+                fields=["user", "event"],
+                condition=Q(event__isnull=False),
+                name="unique_saved_event",
+            ),
+            models.UniqueConstraint(
+                fields=["user", "plan"],
+                condition=Q(plan__isnull=False),
+                name="unique_saved_plan",
             ),
         ]
         indexes = [models.Index(fields=["user", "item_type", "created_at"])]

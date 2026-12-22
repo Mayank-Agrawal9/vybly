@@ -112,6 +112,8 @@ class FollowersListAPIView(generics.ListAPIView):
     serializer_class = UserFollowSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return UserFollow.objects.none()
         blocked = get_blocked_user_ids(self.request.user)
         qs = UserFollow.objects.select_related(
             "follower__personal_profile", "following__personal_profile"
@@ -126,6 +128,8 @@ class FollowingListAPIView(generics.ListAPIView):
     serializer_class = UserFollowSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return UserFollow.objects.none()
         blocked = get_blocked_user_ids(self.request.user)
         qs = UserFollow.objects.select_related(
             "follower__personal_profile", "following__personal_profile"
@@ -140,6 +144,8 @@ class ConnectionsListAPIView(generics.ListAPIView):
     serializer_class = SocialUserSummarySerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return User.objects.none()
         blocked = get_blocked_user_ids(self.request.user)
         accepted = ConnectionRequest.objects.filter(
             Q(sender=self.request.user) | Q(receiver=self.request.user),
@@ -162,6 +168,8 @@ class ConnectionRequestsListAPIView(generics.ListAPIView):
     serializer_class = ConnectionRequestSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return ConnectionRequest.objects.none()
         direction = self.request.query_params.get("direction", "incoming")
         qs = ConnectionRequest.objects.select_related(
             "sender__personal_profile", "receiver__personal_profile"

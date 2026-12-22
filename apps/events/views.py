@@ -158,4 +158,4 @@ class EventAttendeesListAPIView(generics.ListAPIView):
         )
         if blocked:
             qs = qs.exclude(user_id__in=blocked)
-        return qs
+        return qs.order_by("created_at")

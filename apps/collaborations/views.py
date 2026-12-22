@@ -145,6 +145,8 @@ class ApplicationListAPIView(generics.ListAPIView):
     filterset_fields = ["status", "opportunity"]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return CollaborationApplication.objects.none()
         user = self.request.user
         qs = CollaborationApplication.objects.select_related(
             "opportunity", "opportunity__business", "creator"
@@ -227,6 +229,8 @@ class InvitationListCreateAPIView(generics.ListCreateAPIView):
     serializer_class = CollaborationInvitationSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return CollaborationApplication.objects.none()
         user = self.request.user
         qs = CollaborationInvitation.objects.select_related("business", "creator", "opportunity")
         if user.active_mode == AccountModeChoices.BUSINESS:

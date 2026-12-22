@@ -1,4 +1,4 @@
-# Vybly Database Entity Relationships & API Endpoint Inventory
+# ShaharVibe Database Entity Relationships & API Endpoint Inventory
 
 ## 1. Entity Relationship Summary
 
@@ -145,11 +145,32 @@
 
 ### Messaging, Notifications, Moderation, Reports, Analytics, Admin, Docs
 - `GET  /api/v1/inbox/`
+- `GET  /api/v1/inbox/starred/`
 - `POST /api/v1/inbox/conversations/`
-- `GET  /api/v1/inbox/conversations/{id}/`
+- `POST /api/v1/inbox/groups/`
+- `POST /api/v1/inbox/groups/join/{token}/`
+- `GET/PATCH /api/v1/inbox/conversations/{id}/`
 - `GET/POST /api/v1/inbox/conversations/{id}/messages/`
+- `GET  /api/v1/inbox/conversations/{id}/media/`
+- `GET  /api/v1/inbox/conversations/{id}/pinned/`
 - `POST /api/v1/inbox/conversations/{id}/read/`
 - `POST /api/v1/inbox/conversations/{id}/mute/`
+- `POST /api/v1/inbox/conversations/{id}/pin/`
+- `POST /api/v1/inbox/conversations/{id}/archive/`
+- `POST /api/v1/inbox/conversations/{id}/clear/`
+- `POST /api/v1/inbox/conversations/{id}/members/`
+- `DELETE /api/v1/inbox/conversations/{id}/members/{user_id}/`
+- `POST /api/v1/inbox/conversations/{id}/members/{user_id}/role/`
+- `POST /api/v1/inbox/conversations/{id}/leave/`
+- `POST/DELETE /api/v1/inbox/conversations/{id}/invite-link/`
+- `PATCH/DELETE /api/v1/inbox/messages/{id}/`
+- `POST /api/v1/inbox/messages/{id}/react/`
+- `POST /api/v1/inbox/messages/{id}/forward/`
+- `POST/DELETE /api/v1/inbox/messages/{id}/pin/`
+- `POST/DELETE /api/v1/inbox/messages/{id}/star/`
+- `GET  /api/v1/inbox/messages/{id}/read-by/`
+- `WS   /ws/chat/{conversation_id}/` (real-time messages, replies, edits, deletes, reactions, typing, read receipts, pins, group updates)
+- `WS   /ws/inbox/` (real-time user inbox stream)
 - `GET  /api/v1/notifications/`
 - `GET  /api/v1/notifications/unread-count/`
 - `POST /api/v1/notifications/{id}/read/`

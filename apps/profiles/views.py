@@ -89,6 +89,7 @@ class PublicProfileDetailAPIView(generics.RetrieveAPIView):
 
 class PublicProfileActivityAPIView(generics.GenericAPIView):
     permission_classes = [AllowAny]
+    serializer_class = PublicPersonalProfileSerializer
 
     @extend_schema(summary="Get user public activity (respecting privacy settings)")
     def get(self, request, username):
@@ -109,8 +110,11 @@ class InterestTagListAPIView(generics.ListAPIView):
 class UserSocialLinkViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, IsNotSuspended]
     serializer_class = UserSocialLinkSerializer
+    queryset = UserSocialLink.objects.none()
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return UserSocialLink.objects.none()
         profile = get_or_create_profile(self.request.user)
         return UserSocialLink.objects.select_related("platform").filter(profile=profile)
 

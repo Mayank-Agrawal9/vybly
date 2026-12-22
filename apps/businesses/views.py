@@ -234,6 +234,8 @@ class BusinessPostListCreateAPIView(generics.ListCreateAPIView):
         return get_object_or_404(Business, id=self.kwargs["id"])
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return BusinessPost.objects.none()
         business = self.get_business()
         qs = BusinessPost.objects.filter(business=business)
         membership = get_business_membership(self.request.user, business)
@@ -266,6 +268,8 @@ class BusinessOfferListCreateAPIView(generics.ListCreateAPIView):
         return get_object_or_404(Business, id=self.kwargs["id"])
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return BusinessPost.objects.none()
         business = self.get_business()
         qs = BusinessOffer.objects.filter(business=business)
         membership = get_business_membership(self.request.user, business)
@@ -294,6 +298,8 @@ class BusinessEnquiryListCreateAPIView(generics.ListCreateAPIView):
         return get_object_or_404(Business, id=self.kwargs["id"])
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return BusinessPost.objects.none()
         business = self.get_business()
         membership = get_business_membership(self.request.user, business)
         if membership and self.request.user.active_mode == AccountModeChoices.BUSINESS:
