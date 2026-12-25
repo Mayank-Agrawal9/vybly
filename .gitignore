@@ -6,3 +6,5 @@
 __pycache__/
 .DS_Store
 public/
+celerybeat-schedule.db
+shaharvibe-639c4-firebase-adminsdk-fbsvc-7e4de29772.json
