@@ -24,7 +24,7 @@ Production-ready Django REST Framework backend for the ShaharVibe city-based loc
   - `events`: Organized events with capacity-validated RSVPs (`going`, `interested`, `cancelled`).
   - `plans`: User-created casual meetup invitations with join requests and host approvals.
   - `messaging`: Unified REST inbox/conversations/messages + real-time Django Channels WebSocket live chat (`ws/chat/<conversation_id>/`, `ws/inbox/`), attachments, read receipts, typing indicators, muting, and block/privacy enforcement.
-  - `notifications`: Category-based notifications, preferences, devices, and Celery dispatch.
+  - `notifications`: Category-based notifications, preferences, FCM device registration, Celery dispatch via Firebase Cloud Messaging (`firebase-admin`) with stale token cleanup, and admin topic/user broadcasts.
   - `moderation` & `reports`: User blocking, muting, content reports, admin moderation actions, community guidelines.
   - `analytics`: Real database-backed Business, Creator, and Platform analytics.
 

@@ -80,4 +80,14 @@ class NotificationDevice(UUIDTimeStampedModel):
     )
     device_token = models.CharField(max_length=500, unique=True)
     platform = models.CharField(max_length=20, choices=PlatformChoices.choices)
+    device_name = models.CharField(max_length=120, blank=True)
+    app_version = models.CharField(max_length=40, blank=True)
     is_active = models.BooleanField(default=True)
+    last_seen_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-last_seen_at"]
+        indexes = [models.Index(fields=["user", "is_active"])]
+
+    def __str__(self):
+        return f"{self.platform}:{self.device_token[:16]}"

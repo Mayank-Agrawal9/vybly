@@ -65,3 +65,28 @@ class EventsTests(APITestCase):
         attendees = self.client.get(f"/api/v1/events/{event_id}/attendees/")
         self.assertEqual(attendees.status_code, status.HTTP_200_OK)
         self.assertEqual(len(attendees.data["data"]), 1)
+
+    def test_upcoming_event_reminders_are_idempotent(self):
+        from apps.events.models import Event, EventRSVP, RSVPStatusChoices
+        from apps.events.tasks import send_upcoming_event_reminders_task
+        from apps.common.models import PublicationStatusChoices
+
+        now = timezone.now()
+        ev = Event.objects.create(
+            title="Morning Heritage Walk",
+            slug="morning-heritage-walk",
+            description="Walk",
+            category=self.cat,
+            city=self.city,
+            venue="Rajwada",
+            created_by=self.organizer,
+            start_datetime=now + timedelta(hours=6),
+            end_datetime=now + timedelta(hours=8),
+            publication_status=PublicationStatusChoices.PUBLISHED,
+        )
+        EventRSVP.objects.create(event=ev, user=self.u1, status=RSVPStatusChoices.GOING)
+
+        first = send_upcoming_event_reminders_task()
+        second = send_upcoming_event_reminders_task()
+        self.assertEqual(first["reminders_sent"], 1)
+        self.assertEqual(second["reminders_sent"], 0)

@@ -11,6 +11,7 @@ from apps.events.models import EventRSVP, RSVPStatusChoices
 def send_upcoming_event_reminders_task():
     if not apps.is_installed("apps.notifications"):
         return {"reminders_sent": 0}
+    from apps.notifications.models import Notification
     from apps.notifications.services import create_notification
 
     now = timezone.now()
@@ -23,7 +24,10 @@ def send_upcoming_event_reminders_task():
     )
     count = 0
     for rsvp in rsvps:
-        create_notification(
+        group_key = f"event_reminder:{rsvp.event_id}"
+        if Notification.objects.filter(recipient=rsvp.user, group_key=group_key).exists():
+            continue
+        notif = create_notification(
             recipient=rsvp.user,
             actor=None,
             category="event_update",
@@ -31,6 +35,8 @@ def send_upcoming_event_reminders_task():
             body=f"Starts at {rsvp.event.start_datetime.strftime('%Y-%m-%d %H:%M')}.",
             reference_type="event",
             reference_id=rsvp.event_id,
+            group_key=group_key,
         )
-        count += 1
+        if notif:
+            count += 1
     return {"reminders_sent": count}

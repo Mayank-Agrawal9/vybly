@@ -1,5 +1,8 @@
 import os
+import sys
 from .base import *  # noqa: F401, F403
+
+TESTING = "test" in sys.argv
 
 DEBUG = True
 ALLOWED_HOSTS = ["*"]
@@ -26,8 +29,21 @@ else:
         }
     }
 
-# Cache & Channel Layer: Redis when REDIS_URL is configured, otherwise in-memory
-if os.environ.get("REDIS_URL"):
+# Cache & Channel Layer: use in-memory backends during test runs, otherwise Redis when REDIS_URL is set
+if TESTING:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "shaharvibe-test-cache",
+        }
+    }
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels.layers.InMemoryChannelLayer",
+        }
+    }
+    EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+elif os.environ.get("REDIS_URL"):
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.redis.RedisCache",

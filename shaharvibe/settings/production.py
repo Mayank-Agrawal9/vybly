@@ -37,6 +37,11 @@ OTP_PROVIDER = os.environ.get(
     "OTP_PROVIDER",
     "apps.authentication.providers.WebhookSMSProvider",
 )
+FIREBASE_ENABLED = os.environ.get("FIREBASE_ENABLED", "True").lower() == "true"
+PUSH_PROVIDER = os.environ.get(
+    "PUSH_PROVIDER",
+    "apps.notifications.providers.FirebasePushProvider",
+)
 
 # Security hardening
 SECURE_BROWSER_XSS_FILTER = True
@@ -49,6 +54,11 @@ SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "31536000"))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if o.strip()
+]
 
 LOGGING = {
     "version": 1,

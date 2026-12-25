@@ -80,3 +80,44 @@ class ModerationAndReportsTests(APITestCase):
         self.assertEqual(admin_rev.status_code, status.HTTP_200_OK)
         self.post.refresh_from_db()
         self.assertEqual(self.post.moderation_status, PostModerationStatusChoices.REMOVED)
+
+    def test_mute_and_visibility_settings_filter_posts_and_home(self):
+        promo_post = Post.objects.create(
+            author=self.u2,
+            city=self.city,
+            post_type=PostTypeChoices.COMMUNITY,
+            title="Flash Sale",
+            content="Promo deal",
+            is_promotional=True,
+        )
+        keyword_post = Post.objects.create(
+            author=self.u2,
+            city=self.city,
+            post_type=PostTypeChoices.COMMUNITY,
+            title="Crypto hype",
+            content="Blocked keyword test",
+        )
+        normal_post = Post.objects.create(
+            author=self.u2,
+            city=self.city,
+            post_type=PostTypeChoices.COMMUNITY,
+            title="Sarafa meetup",
+            content="Normal post",
+        )
+
+        self.client.force_authenticate(user=self.u1)
+        self.client.patch(
+            "/api/v1/users/me/visibility-settings/",
+            {"hide_promotional_posts": True, "restricted_keywords": ["crypto"]},
+            format="json",
+        )
+        posts_resp = self.client.get("/api/v1/posts/")
+        returned_ids = {p["id"] for p in posts_resp.data["data"]}
+        self.assertNotIn(str(promo_post.id), returned_ids)
+        self.assertNotIn(str(keyword_post.id), returned_ids)
+        self.assertIn(str(normal_post.id), returned_ids)
+
+        # Muting u2 hides u2's posts
+        self.client.post(f"/api/v1/users/{self.u2.id}/mute/")
+        posts_after_mute = self.client.get("/api/v1/posts/")
+        self.assertEqual(len(posts_after_mute.data["data"]), 0)

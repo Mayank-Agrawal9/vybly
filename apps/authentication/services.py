@@ -98,8 +98,8 @@ def issue_otp(
     if channel == OTPChannelChoices.MOBILE:
         transaction.on_commit(lambda: send_otp_sms_task.delay(identifier, otp_code, expiry_minutes))
     else:
-        # transaction.on_commit(lambda: send_otp_email_task.delay(identifier, otp_code, expiry_minutes))
-        transaction.on_commit(lambda: send_otp_email_task(identifier, otp_code, expiry_minutes))
+        transaction.on_commit(lambda: send_otp_email_task.delay(identifier, otp_code, expiry_minutes))
+        # transaction.on_commit(lambda: send_otp_email_task(identifier, otp_code, expiry_minutes))
 
     response_data = {
         "channel": channel,

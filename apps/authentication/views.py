@@ -61,6 +61,8 @@ def _build_user_summary(user):
         "id": str(user.id),
         "mobile_number": user.mobile_number,
         "is_mobile_verified": user.is_mobile_verified,
+        "email": user.email,
+        "is_email_verified": user.is_email_verified,
         "active_mode": user.active_mode,
         "activated_modes": get_activated_modes(user),
         "is_staff": user.is_staff,

@@ -85,7 +85,7 @@ class User(UUIDTimeStampedModel, AbstractBaseUser, PermissionsMixin):
         ]
 
     def __str__(self):
-        return self.mobile_number if self.mobile_number else self.email
+        return self.mobile_number or self.email or str(self.id)
 
     def suspend(self, reason=""):
         self.is_suspended = True

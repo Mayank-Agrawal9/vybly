@@ -269,7 +269,7 @@ class BusinessOfferListCreateAPIView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
-            return BusinessPost.objects.none()
+            return BusinessOffer.objects.none()
         business = self.get_business()
         qs = BusinessOffer.objects.filter(business=business)
         membership = get_business_membership(self.request.user, business)
@@ -299,7 +299,7 @@ class BusinessEnquiryListCreateAPIView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
-            return BusinessPost.objects.none()
+            return BusinessEnquiry.objects.none()
         business = self.get_business()
         membership = get_business_membership(self.request.user, business)
         if membership and self.request.user.active_mode == AccountModeChoices.BUSINESS:

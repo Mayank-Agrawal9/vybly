@@ -178,6 +178,10 @@
 - `DELETE /api/v1/notifications/{id}/`
 - `GET/PATCH /api/v1/notifications/preferences/`
 - `POST/GET /api/v1/notifications/devices/`
+- `POST /api/v1/notifications/devices/unregister/`
+- `DELETE /api/v1/notifications/devices/{id}/`
+- `POST /api/v1/notifications/test-push/`
+- `POST /api/v1/admin-panel/notifications/broadcast/`
 - `POST/GET /api/v1/reports/`
 - `GET  /api/v1/reports/my-reports/`
 - `POST/DELETE /api/v1/users/{id}/block/`

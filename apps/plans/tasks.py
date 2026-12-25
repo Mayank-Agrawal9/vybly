@@ -10,6 +10,7 @@ from apps.plans.models import PlanParticipant, PlanStatusChoices
 def send_upcoming_plan_reminders_task():
     if not apps.is_installed("apps.notifications"):
         return {"reminders_sent": 0}
+    from apps.notifications.models import Notification
     from apps.notifications.services import create_notification
 
     now = timezone.now()
@@ -22,7 +23,10 @@ def send_upcoming_plan_reminders_task():
     )
     count = 0
     for p in participants:
-        create_notification(
+        group_key = f"plan_reminder:{p.plan_id}"
+        if Notification.objects.filter(recipient=p.user, group_key=group_key).exists():
+            continue
+        notif = create_notification(
             recipient=p.user,
             actor=None,
             category="plan_join_request",
@@ -30,6 +34,8 @@ def send_upcoming_plan_reminders_task():
             body=f"Scheduled for {p.plan.scheduled_at.strftime('%Y-%m-%d %H:%M')}.",
             reference_type="plan",
             reference_id=p.plan_id,
+            group_key=group_key,
         )
-        count += 1
+        if notif:
+            count += 1
     return {"reminders_sent": count}

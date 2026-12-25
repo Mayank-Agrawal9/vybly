@@ -1,7 +1,8 @@
 from datetime import timedelta
 from unittest.mock import patch
 
-from django.contrib.auth import get_user_model
+from django.contrib.auth import authenticate, get_user_model
+from django.core import mail
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework import status
@@ -101,3 +102,30 @@ class MobileOTPAuthTests(APITestCase):
         )
         r_exp = self.client.post("/api/v1/auth/verify-otp/", {"mobile_number": "+919876543214", "otp": "222333"})
         self.assertEqual(r_exp.status_code, status.HTTP_400_BAD_REQUEST)
+
+    @override_settings(DEBUG=True, EXPOSE_DEV_OTP=True, CELERY_TASK_ALWAYS_EAGER=True)
+    def test_email_otp_celery_task_and_auth_backend(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            send_resp = self.client.post(
+                "/api/v1/auth/send-otp/",
+                {"channel": "email", "email": "IndoreUser@example.com"},
+            )
+        self.assertEqual(send_resp.status_code, status.HTTP_200_OK)
+        otp = send_resp.data["data"]["dev_otp"]
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn(otp, mail.outbox[0].subject)
+        self.assertIn(f"{otp[:3]} {otp[3:]}", mail.outbox[0].body)
+
+        verify_resp = self.client.post(
+            "/api/v1/auth/verify-otp/",
+            {"channel": "email", "email": "indoreuser@example.com", "otp": otp},
+        )
+        self.assertEqual(verify_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(verify_resp.data["data"]["user"]["email"], "indoreuser@example.com")
+        self.assertTrue(verify_resp.data["data"]["user"]["is_email_verified"])
+
+        # EmailOrMobileBackend works cleanly with authenticate()
+        user = User.objects.get(email="indoreuser@example.com")
+        user.set_password("StrongPass123!")
+        user.save()
+        self.assertEqual(authenticate(username="indoreuser@example.com", password="StrongPass123!"), user)

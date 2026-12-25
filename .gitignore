@@ -1,4 +1,8 @@
-.venv
-.idea
+.venv/
+.idea/
 .env
-db.sqlite3
+*.sqlite3
+*.pyc
+__pycache__/
+.DS_Store
+public/

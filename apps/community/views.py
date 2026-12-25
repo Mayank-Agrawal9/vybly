@@ -22,7 +22,11 @@ from apps.community.services import (
     share_post,
     unlike_post,
 )
-from apps.discovery.selectors import get_blocked_user_ids
+from apps.discovery.selectors import (
+    apply_post_visibility_filters,
+    get_blocked_user_ids,
+    get_muted_user_ids,
+)
 
 
 class PostCategoryListAPIView(generics.ListAPIView):
@@ -42,7 +46,6 @@ class PostViewSet(viewsets.ModelViewSet):
         return [IsAuthenticated(), IsNotSuspended()]
 
     def get_queryset(self):
-        blocked = get_blocked_user_ids(self.request.user)
         qs = (
             Post.objects.select_related(
                 "author", "author__personal_profile", "city", "category", "business"
@@ -54,9 +57,7 @@ class PostViewSet(viewsets.ModelViewSet):
                 author__is_suspended=False,
             )
         )
-        if blocked:
-            qs = qs.exclude(author_id__in=blocked)
-        return qs
+        return apply_post_visibility_filters(qs, self.request.user)
 
     def get_serializer_class(self):
         if self.action in ["create", "update", "partial_update"]:
@@ -132,13 +133,13 @@ class PostCommentListCreateAPIView(generics.ListCreateAPIView):
             id=self.kwargs["id"],
             moderation_status=PostModerationStatusChoices.PUBLISHED,
         )
-        blocked = get_blocked_user_ids(self.request.user)
+        excluded = get_blocked_user_ids(self.request.user) | get_muted_user_ids(self.request.user)
         qs = PostComment.objects.select_related("author__personal_profile").filter(
             post=post,
             is_removed=False,
         )
-        if blocked:
-            qs = qs.exclude(author_id__in=blocked)
+        if excluded:
+            qs = qs.exclude(author_id__in=excluded)
         return qs
 
     def create(self, request, *args, **kwargs):

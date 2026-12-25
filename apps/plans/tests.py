@@ -67,3 +67,22 @@ class PlansTests(APITestCase):
         cancel = self.client.post(f"/api/v1/plans/{plan_id}/cancel/")
         self.assertEqual(cancel.status_code, status.HTTP_200_OK)
         self.assertEqual(cancel.data["data"]["status"], "cancelled")
+
+    def test_upcoming_plan_reminders_are_idempotent(self):
+        from apps.plans.models import Plan, PlanParticipant, PlanParticipantRoleChoices
+        from apps.plans.tasks import send_upcoming_plan_reminders_task
+
+        plan = Plan.objects.create(
+            host=self.host,
+            title="Chhappan Chai",
+            city=self.city,
+            area="Palasia",
+            scheduled_at=timezone.now() + timedelta(hours=4),
+            participant_limit=4,
+        )
+        PlanParticipant.objects.create(plan=plan, user=self.host, role=PlanParticipantRoleChoices.HOST)
+
+        first = send_upcoming_plan_reminders_task()
+        second = send_upcoming_plan_reminders_task()
+        self.assertEqual(first["reminders_sent"], 1)
+        self.assertEqual(second["reminders_sent"], 0)

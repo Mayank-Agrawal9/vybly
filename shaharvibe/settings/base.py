@@ -131,7 +131,7 @@ CORS_ALLOWED_ORIGINS = [
 CORS_ALLOW_CREDENTIALS = True
 
 AUTHENTICATION_BACKENDS = [
-    "apps.accounts.backends.EmailOrMobileBackend",
+    "apps.authentication.backends.EmailOrMobileBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
 
@@ -247,6 +247,26 @@ EMAIL_USE_SSL = False
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
 
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER)
+DEFAULT_FROM_EMAIL = (
+    os.environ.get("DEFAULT_FROM_EMAIL")
+    or EMAIL_HOST_USER
+    or "noreply@shaharvibe.in"
+)
+SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+EMAIL_ASSETS_URL = os.environ.get(
+    "EMAIL_ASSETS_URL",
+    f"{SITE_URL}/static/email/otp/" if SITE_URL else "/static/email/otp/",
+)
 
 SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "support@shaharvibe.in")
+
+# Firebase Cloud Messaging (Push Notifications)
+FIREBASE_ENABLED = os.environ.get("FIREBASE_ENABLED", "False").lower() == "true"
+FIREBASE_CREDENTIALS_PATH = os.environ.get("FIREBASE_CREDENTIALS_PATH", "")
+FIREBASE_CREDENTIALS_JSON = os.environ.get("FIREBASE_CREDENTIALS_JSON", "")
+PUSH_PROVIDER = os.environ.get(
+    "PUSH_PROVIDER",
+    "apps.notifications.providers.FirebasePushProvider"
+    if FIREBASE_ENABLED
+    else "apps.notifications.providers.DevelopmentPushProvider",
+)
